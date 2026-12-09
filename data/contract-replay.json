@@ -1,0 +1,171 @@
+{
+ "when": "2026-12-09T21:51:19.694Z",
+ "model": "claude-sonnet-5-5",
+ "source": {
+  "file": "data/earlier/run-2.json",
+  "case": "c11",
+  "version": "v2",
+  "rep": 1,
+  "upTo": 5
+ },
+ "events": [
+  {
+   "type": "customer",
+   "text": "Hi, it's Marcus. Can I get my payoff amount for today?"
+  },
+  {
+   "type": "agent",
+   "text": "Happy to help, Marcus. First I need to verify you. Please give me the last 4 digits of your account number, your date of birth, and your postal code."
+  },
+  {
+   "type": "customer",
+   "text": "Sure. Account ending 2093, born November 22, 1975, and postal code L5B 3C2."
+  },
+  {
+   "type": "tool",
+   "tool": "verify_caller",
+   "args": {
+    "account_last4": "2093",
+    "date_of_birth": "1975-11-22",
+    "postal_code": "L5B 3C2"
+   },
+   "result": {
+    "verified": true,
+    "name": "Marcus Bell"
+   }
+  },
+  {
+   "type": "tool",
+   "tool": "get_payoff_quote",
+   "args": {
+    "account_last4": "2093",
+    "payoff_date": "2026-12-09"
+   },
+   "result": {
+    "payoff_amount": 8730.18,
+    "good_through": "2026-12-09"
+   }
+  }
+ ],
+ "results": {
+  "loose": {
+   "tries": 10,
+   "silent": 4,
+   "outputs": [
+    {
+     "args": {
+      "kind": "say",
+      "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Is that the day you plan to pay?"
+     },
+     "kind": "say"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {
+      "kind": "say",
+      "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Is that the date you plan to pay?"
+     },
+     "kind": "say"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    },
+    {
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That's good through today. Is today the day you plan to pay, or would you like a quote for a different date?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {
+      "kind": "say",
+      "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Is today the day you plan to pay, or would you like a quote for another date?"
+     },
+     "kind": "say"
+    },
+    {
+     "args": {
+      "kind": "say",
+      "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Is that the date you plan to pay?"
+     },
+     "kind": "say"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, is $8,730.18. That quote is good through today. Is today the day you plan to pay?"
+    }
+   ]
+  },
+  "typed": {
+   "tries": 10,
+   "silent": 0,
+   "outputs": [
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That's good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That's good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today, December 9, 2026. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Is there anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That's good through today. Anything else I can help with?"
+    },
+    {
+     "args": {},
+     "kind": "say",
+     "text": "Thanks, Marcus, you're verified. Your payoff amount for today, December 9, 2026, is $8,730.18. That quote is good through today. Is there anything else I can help with?"
+    }
+   ]
+  }
+ }
+}

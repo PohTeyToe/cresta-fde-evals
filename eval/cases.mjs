@@ -1,4 +1,4 @@
-// Ten test cases for a payoff-and-payments phone agent. Each opens with a scripted line,
+// Eleven test cases for a payoff-and-payments phone agent. Each opens with a scripted line,
 // then a simulated caller plays the persona. `expect` feeds the deterministic checks.
 
 export const CASES = [

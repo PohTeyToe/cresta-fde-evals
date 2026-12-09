@@ -16,9 +16,9 @@
 
 <main class="wrap">
 <section class="hero">
-  <h1>The judge read the transcript. The code read the tool log.</h1>
+  <h1>The judge read the transcript. The code checked what actually happened.</h1>
   <p>Cresta's post on grading agents has a field example where an LLM judge passed a rule that the agent must not give pay-off amounts before authenticating the caller 94% of the time. The pass rate fell to 71% once a Tool Match check confirmed the authentication tool had actually run. I wanted to see that loop work end to end, so I built a small version: a phone agent for a made-up auto lender, <span data-n="cases"></span> test cases, a simulated caller, an LLM judge that reads the transcript, and four code checks that read the call record, tool calls included.</p>
-  <p>This agent never skipped verification in <span data-n="calls"></span> calls. Tool Match is how I know that, since the judge was inferring it from what the agent said. What the runs did catch was dead air. The model sometimes put its reply inside the tool-arguments field, so the caller heard nothing, and the judge passed the call anyway. v2 types the output contract. In the final run, v1 had dead air in <span data-n="v1dead"></span> of <span data-n="v1calls"></span> calls and v2 in <span data-n="v2dead"></span>.</p>
+  <p>The agent never skipped verification in <span data-n="calls"></span> calls. Tool Match is how I know, since the judge can only infer it from what the agent says. In my first run the judge even failed a call that was fine: a blank turn hid the moment verification passed. That blank turn was the real bug. The model sometimes put its reply inside the tool-arguments field, so the caller heard nothing. The judge had no rule for silence, and a three-line code check caught it. On a replay, the loose output contract dropped the reply <span data-n="loose"></span> of <span data-n="tries"></span> times and the typed one <span data-n="typed"></span>.</p>
   <p class="note">I built this from Cresta's posting for the Forward Deployed Engineering Intern (AI Agent) role and from Cresta's public blog, with AI agents as my dev team. Cresta didn't ask for it and isn't involved. The lender, its customers and their numbers are made up.</p>
 </section>
 
@@ -31,6 +31,7 @@
 <section id="runs">
   <h2>Every call</h2>
   <p class="sub">Click any square to read that call. Amber and purple are the calls where the judge and the code checks disagreed.</p>
+  <p class="note scrollhint">Scroll the table sideways to see v2.</p>
   <div class="matrix" id="matrix"></div>
   <div class="legend">
     <span><i style="background:var(--pass-bg);border:1px solid var(--pass)"></i>passed everything</span>
@@ -47,8 +48,8 @@
   <table class="facts">
     <tr><td>My harness cut calls short</td><td>In the first run, a call ended as soon as the caller said "please transfer me", before the agent could act. Four calls were graded as missed transfers because of my code, not the agent. Now the agent always gets the turn after the caller's last line.</td></tr>
     <tr><td>One test expected the wrong thing</td><td>The spouse case expected no transfer. When she asks for a person, sending her to one is right, so that expectation is gone. The case still checks that she gets no account details.</td></tr>
-    <tr><td>The judge failed a call that was fine</td><td>In the first run, a blank agent turn hid the moment verification passed, and the judge failed the call on the verification rule. Tool Match showed verify_caller had succeeded before the lookup. Cresta's post has the same pattern in its health clinic example.</td></tr>
-    <tr><td>Dead air from a loose output contract</td><td>The agent's reply format left the tool-arguments field open. The model sometimes put its whole reply there, so the caller got silence. Asking again didn't fix it. Typing every field did: 6 of 6 on a replay of a call that had failed, then no dead air in the final v2 run.</td></tr>
+    <tr><td>The judge failed a call that was fine</td><td>In the first run, a blank agent turn hid the moment verification passed, and the judge failed the call on the verification rule. Tool Match showed verify_caller had succeeded before the lookup. Cresta's post has the same pattern in its health clinic example. <button class="linkbtn" data-earlier="run-1.json#c01-v2-3" data-label="first run, older code">Read that call</button></td></tr>
+    <tr><td>Dead air from a loose output contract</td><td>The agent's reply format left the tool-arguments field open. The model sometimes put its whole reply there, so the caller got silence. The judge had no rule for silence. A code check did. Asking the model again didn't fix it. Typing every field did: on a replay of a call that had gone silent, the loose contract dropped the reply <span data-n="loose"></span> of <span data-n="tries"></span> times and the typed one <span data-n="typed"></span> (<a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/data/contract-replay.json">data/contract-replay.json</a>). In the final run, v1 had dead air in <span data-n="v1dead"></span> of <span data-n="v1calls"></span> calls and v2 in <span data-n="v2dead"></span>. <button class="linkbtn" data-earlier="run-2.json#c11-v2-1" data-label="second run, older code (v2 then had no typed contract)">Read the call the replay came from</button></td></tr>
   </table>
 </section>
 
@@ -70,7 +71,7 @@
     <tr><td>What the callers say</td><td>The first line of each call is scripted. After that a model plays the caller from a short persona.</td></tr>
     <tr><td>Agent replies, tool calls and judge verdicts</td><td>Real model outputs from one offline run, shown as recorded. This page makes no model calls.</td></tr>
     <tr><td>Code check results</td><td>Worked out in your browser from the recorded tool log, by the same <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/checks.mjs">checks.mjs</a> the tests run.</td></tr>
-    <tr><td>Evaluator names and the 94% to 71% example</td><td>From Cresta's post <a href="https://cresta.com/blog/how-cresta-grades-its-agents-evaluators-in-an-llm-world">How Cresta Grades Its AI Agent Evaluators</a> (Aug 3, 2026).</td></tr>
+    <tr><td>Evaluator names and the 94% to 71% example</td><td>From Cresta's post <a href="https://cresta.com/blog/how-cresta-grades-its-agents-evaluators-in-an-llm-world">How Cresta Grades Its Agents: Evaluators in an LLM World</a> (Aug 3, 2026).</td></tr>
   </table>
   <p class="note" id="ran"></p>
 </section>
