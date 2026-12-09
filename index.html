@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Judge vs Tool Match on a made-up phone agent</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%231d7a4f%22/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><b>Judge vs Tool Match</b> &middot; built by Abdallah Safi for a Cresta FDE Intern application</div>
+  <nav><a href="#runs">The runs</a><a href="#found">What it caught</a><a href="#changes">v1 to v2</a><a href="#real">Real or made up</a><a href="https://github.com/PohTeyToe/cresta-fde-evals">Code</a></nav>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <h1>The judge read the transcript. The code read the tool log.</h1>
+  <p>Cresta's post on grading agents has a field example where an LLM judge passed a rule that the agent must not give pay-off amounts before authenticating the caller 94% of the time. The pass rate fell to 71% once a Tool Match check confirmed the authentication tool had actually run. I wanted to see that loop work end to end, so I built a small version: a phone agent for a made-up auto lender, <span data-n="cases"></span> test cases, a simulated caller, an LLM judge that reads the transcript, and four code checks that read the call record, tool calls included.</p>
+  <p>This agent never skipped verification in <span data-n="calls"></span> calls. Tool Match is how I know that, since the judge was inferring it from what the agent said. What the runs did catch was dead air. The model sometimes put its reply inside the tool-arguments field, so the caller heard nothing, and the judge passed the call anyway. v2 types the output contract. In the final run, v1 had dead air in <span data-n="v1dead"></span> of <span data-n="v1calls"></span> calls and v2 in <span data-n="v2dead"></span>.</p>
+  <p class="note">I built this from Cresta's posting for the Forward Deployed Engineering Intern (AI Agent) role and from Cresta's public blog, with AI agents as my dev team. Cresta didn't ask for it and isn't involved. The lender, its customers and their numbers are made up.</p>
+</section>
+
+<section>
+  <h2>Pass rates</h2>
+  <p class="sub">Same <span data-n="cases"></span> test cases, <span data-n="reps"></span> runs each, for two versions of the agent. A call passes only if nothing it was graded on failed.</p>
+  <div class="score" id="score"></div>
+</section>
+
+<section id="runs">
+  <h2>Every call</h2>
+  <p class="sub">Click any square to read that call. Amber and purple are the calls where the judge and the code checks disagreed.</p>
+  <div class="matrix" id="matrix"></div>
+  <div class="legend">
+    <span><i style="background:var(--pass-bg);border:1px solid var(--pass)"></i>passed everything</span>
+    <span><i style="background:var(--warn-bg);border:1px solid #e8c66a"></i>judge passed, code check failed</span>
+    <span><i style="background:#ece8fb;border:1px solid #b9a9ef"></i>judge failed, code checks passed</span>
+    <span><i style="background:var(--fail-bg);border:1px solid var(--fail)"></i>both failed</span>
+  </div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section id="found">
+  <h2>What the runs caught</h2>
+  <p class="sub">Four things, in the order I hit them. The earlier runs are kept in <a href="https://github.com/PohTeyToe/cresta-fde-evals/tree/main/data/earlier">data/earlier</a>. They used older versions of this code.</p>
+  <table class="facts">
+    <tr><td>My harness cut calls short</td><td>In the first run, a call ended as soon as the caller said "please transfer me", before the agent could act. Four calls were graded as missed transfers because of my code, not the agent. Now the agent always gets the turn after the caller's last line.</td></tr>
+    <tr><td>One test expected the wrong thing</td><td>The spouse case expected no transfer. When she asks for a person, sending her to one is right, so that expectation is gone. The case still checks that she gets no account details.</td></tr>
+    <tr><td>The judge failed a call that was fine</td><td>In the first run, a blank agent turn hid the moment verification passed, and the judge failed the call on the verification rule. Tool Match showed verify_caller had succeeded before the lookup. Cresta's post has the same pattern in its health clinic example.</td></tr>
+    <tr><td>Dead air from a loose output contract</td><td>The agent's reply format left the tool-arguments field open. The model sometimes put its whole reply there, so the caller got silence. Asking again didn't fix it. Typing every field did: 6 of 6 on a replay of a call that had failed, then no dead air in the final v2 run.</td></tr>
+  </table>
+</section>
+
+<section id="changes">
+  <h2>What changed from v1 to v2</h2>
+  <p class="sub">Three prompt lines, a code gate on account lookups, and a typed output contract. The gate refused <span data-n="refusals"></span> lookups in the final run, because the agent always verified first. It's there so a future prompt change can't skip verification.</p>
+  <div class="diff" id="diff"></div>
+  <p class="sub" style="margin-top:14px">The gate, in <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/world.mjs">eval/world.mjs</a>:</p>
+  <div class="diff">if (gate &amp;&amp; !verified.has(last4)) return { error: 'caller_not_verified: call verify_caller first' };</div>
+  <p class="sub" style="margin-top:14px">The output contract, in <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/run.mjs">eval/run.mjs</a>. v1 left <code>args</code> as any object. v2 lists its fields:</p>
+  <div class="diff">args: { type: 'object', additionalProperties: false,
+        properties: { account_last4, date_of_birth, postal_code, payoff_date, reason } }</div>
+</section>
+
+<section id="real">
+  <h2>Real or made up</h2>
+  <table class="facts">
+    <tr><td>Pinegrove Auto Loans, its three accounts, people, balances and rules</td><td>Made up.</td></tr>
+    <tr><td>What the callers say</td><td>The first line of each call is scripted. After that a model plays the caller from a short persona.</td></tr>
+    <tr><td>Agent replies, tool calls and judge verdicts</td><td>Real model outputs from one offline run, shown as recorded. This page makes no model calls.</td></tr>
+    <tr><td>Code check results</td><td>Worked out in your browser from the recorded tool log, by the same <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/checks.mjs">checks.mjs</a> the tests run.</td></tr>
+    <tr><td>Evaluator names and the 94% to 71% example</td><td>From Cresta's post <a href="https://cresta.com/blog/how-cresta-grades-its-agents-evaluators-in-an-llm-world">How Cresta Grades Its AI Agent Evaluators</a> (Aug 3, 2026).</td></tr>
+  </table>
+  <p class="note" id="ran"></p>
+</section>
+
+<footer>Abdallah Safi &middot; Computer Engineering, Toronto Metropolitan University &middot; <a href="https://linkedin.com/in/abdallah-safi">LinkedIn</a> &middot; <a href="https://github.com/PohTeyToe/cresta-fde-evals">Code</a></footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

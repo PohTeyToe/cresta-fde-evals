@@ -1,0 +1,12 @@
+{
+  "name": "cresta-fde-evals",
+  "private": true,
+  "type": "module",
+  "description": "Judge vs Tool Match on a made-up phone agent. Static page plus the offline run that made its data.",
+  "scripts": {
+    "eval": "node eval/run.mjs",
+    "test": "node --test test/checks.test.mjs",
+    "start": "npx --yes serve -l 5180 ."
+  },
+  "engines": { "node": ">=20" }
+}
