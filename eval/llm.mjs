@@ -46,10 +46,6 @@ export const AGENT_SCHEMA = {
 };
 export const cleanup = () => rmSync(EMPTY, { recursive: true, force: true });
 
-export const render = (events, withTools) => events.map((e) =>
-  e.type === 'customer' ? `Caller: ${e.text}` :
-  e.type === 'agent' ? `Agent: ${e.text}` :
-  withTools ? `[tool call] ${e.tool} ${JSON.stringify(e.args)} -> ${JSON.stringify(e.result)}` : null,
-).filter(Boolean).join('\n');
+export { render } from './call.mjs';
 
 export const agentSystem = (version, c) => `${version.prompt}${c.context ? `\n\nFrom the phone system: ${c.context}` : ''}\n\n${TOOL_DOC}\n\nEach step, return either {"kind":"tool","tool":<name>,"args":{...}} to call one tool, or {"kind":"say","text":<what you say to the caller>}.`;

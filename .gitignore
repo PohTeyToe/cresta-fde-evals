@@ -2,3 +2,9 @@ node_modules/
 .env*
 .vercel/
 *.log
+BRIEF.md
+PRODUCT.md
+REVIEW.md
+_review_screenshots/
+.playwright-cli/
+_*

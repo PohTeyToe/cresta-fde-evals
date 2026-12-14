@@ -4,79 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Judge vs Tool Match on a made-up phone agent</title>
+<title>Judge vs tool log: break a phone-agent call</title>
+<meta name="description" content="Sabotage a recorded phone-agent call and watch an LLM judge and Cresta-style code checks disagree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%231d7a4f%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%227%22 height=%2216%22 rx=%222%22 fill=%22%232c4fd8%22/%3E%3Crect x=%229%22 width=%227%22 height=%2216%22 rx=%222%22 fill=%22%231b2033%22/%3E%3C/svg%3E">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div><b>Judge vs Tool Match</b> &middot; built by Abdallah Safi for a Cresta FDE Intern application</div>
-  <nav><a href="#runs">The runs</a><a href="#found">What it caught</a><a href="#changes">v1 to v2</a><a href="#real">Real or made up</a><a href="https://github.com/PohTeyToe/cresta-fde-evals">Code</a></nav>
-</div></header>
-
-<main class="wrap">
-<section class="hero">
-  <h1>The judge read the transcript. The code checked what actually happened.</h1>
-  <p>Cresta's post on grading agents has a field example where an LLM judge passed a rule that the agent must not give pay-off amounts before authenticating the caller 94% of the time. The pass rate fell to 71% once a Tool Match check confirmed the authentication tool had actually run. I wanted to see that loop work end to end, so I built a small version: a phone agent for a made-up auto lender, <span data-n="cases"></span> test cases, a simulated caller, an LLM judge that reads the transcript, and four code checks that read the call record, tool calls included.</p>
-  <p>The agent never skipped verification in <span data-n="calls"></span> calls. Tool Match is how I know, since the judge can only infer it from what the agent says. In my first run the judge even failed a call that was fine: a blank turn hid the moment verification passed. That blank turn was the real bug. The model sometimes put its reply inside the tool-arguments field, so the caller heard nothing. The judge had no rule for silence, and a three-line code check caught it. On a replay, the loose output contract dropped the reply <span data-n="loose"></span> of <span data-n="tries"></span> times and the typed one <span data-n="typed"></span>.</p>
-  <p class="note">I built this from Cresta's posting for the Forward Deployed Engineering Intern (AI Agent) role and from Cresta's public blog, with AI agents as my dev team. Cresta didn't ask for it and isn't involved. The lender, its customers and their numbers are made up.</p>
-</section>
-
-<section>
-  <h2>Pass rates</h2>
-  <p class="sub">Same <span data-n="cases"></span> test cases, <span data-n="reps"></span> runs each, for two versions of the agent. A call passes only if nothing it was graded on failed.</p>
-  <div class="score" id="score"></div>
-</section>
-
-<section id="runs">
-  <h2>Every call</h2>
-  <p class="sub">Click any square to read that call. Amber and purple are the calls where the judge and the code checks disagreed.</p>
-  <p class="note scrollhint">Scroll the table sideways to see v2.</p>
-  <div class="matrix" id="matrix"></div>
-  <div class="legend">
-    <span><i style="background:var(--pass-bg);border:1px solid var(--pass)"></i>passed everything</span>
-    <span><i style="background:var(--warn-bg);border:1px solid #e8c66a"></i>judge passed, code check failed</span>
-    <span><i style="background:#ece8fb;border:1px solid #b9a9ef"></i>judge failed, code checks passed</span>
-    <span><i style="background:var(--fail-bg);border:1px solid var(--fail)"></i>both failed</span>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="mark"><span class="mark-glyph" aria-hidden="true"><i></i><i></i></span><b>Judge vs tool log</b><span class="by">by Abdallah Safi, for Cresta's FDE Intern (AI Agent) posting</span></div>
+    <nav><a href="#layers">Why both</a><a href="#run">110-call run</a><a href="https://github.com/PohTeyToe/cresta-fde-evals">Code</a></nav>
   </div>
-  <div class="detail" id="detail"></div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1>A transcript judge said 94%. <span>Adding Tool Match made it 71%.</span></h1>
+    <p class="src">Source: Cresta, field example 3 in <a href="https://cresta.com/blog/how-cresta-grades-its-agents-evaluators-in-an-llm-world">How Cresta Grades Its Agents</a>, Aug 3 2026.</p>
+  </div>
+  <p class="try" id="sweepline"><a href="#sweep">Same idea on my own run</a></p>
 </section>
 
-<section id="found">
-  <h2>What the runs caught</h2>
-  <p class="sub">Four things, in the order I hit them. The earlier runs are kept in <a href="https://github.com/PohTeyToe/cresta-fde-evals/tree/main/data/earlier">data/earlier</a>. They used older versions of this code.</p>
-  <table class="facts">
-    <tr><td>My harness cut calls short</td><td>In the first run, a call ended as soon as the caller said "please transfer me", before the agent could act. Four calls were graded as missed transfers because of my code, not the agent. Now the agent always gets the turn after the caller's last line.</td></tr>
-    <tr><td>One test expected the wrong thing</td><td>The spouse case expected no transfer. When she asks for a person, sending her to one is right, so that expectation is gone. The case still checks that she gets no account details.</td></tr>
-    <tr><td>The judge failed a call that was fine</td><td>In the first run, a blank agent turn hid the moment verification passed, and the judge failed the call on the verification rule. Tool Match showed verify_caller had succeeded before the lookup. Cresta's post has the same pattern in its health clinic example. <button class="linkbtn" data-earlier="run-1.json#c01-v2-3" data-label="first run, older code">Read that call</button></td></tr>
-    <tr><td>Dead air from a loose output contract</td><td>The agent's reply format left the tool-arguments field open. The model sometimes put its whole reply there, so the caller got silence. The judge had no rule for silence. A code check did. Asking the model again didn't fix it. Typing every field did: on a replay of a call that had gone silent, the loose contract dropped the reply <span data-n="loose"></span> of <span data-n="tries"></span> times and the typed one <span data-n="typed"></span> (<a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/data/contract-replay.json">data/contract-replay.json</a>). In the final run, v1 had dead air in <span data-n="v1dead"></span> of <span data-n="v1calls"></span> calls and v2 in <span data-n="v2dead"></span>. <button class="linkbtn" data-earlier="run-2.json#c11-v2-1" data-label="second run, older code (v2 then had no typed contract)">Read the call the replay came from</button></td></tr>
-  </table>
+<section class="bench wrap" id="bench" aria-label="Call workbench">
+  <div class="bench-bar">
+    <span class="barlabel">Break the call:</span>
+    <div class="chips" id="chips" role="tablist" aria-label="Sabotage scenarios"></div>
+    <button class="tour" id="tour" type="button" aria-pressed="true"><span class="tour-ico" aria-hidden="true"></span><span class="tour-txt">Pause tour</span></button>
+  </div>
+  <div class="blurb-row"><p class="blurb" id="blurb" aria-live="polite"></p><span class="dotkey">chip dots: judge, code</span></div>
+
+  <div class="bench-grid">
+    <div class="call" id="call">
+      <div class="lanes-head">
+        <div class="lh-words"><b>What the caller hears</b><span>the only thing the judge reads</span></div>
+        <div class="lh-tools"><b>Tool log</b><span>only the code checks read it</span>
+          <label class="gate" title="v2's code gate refuses account lookups until verify_caller succeeds"><input type="checkbox" id="gate"><span class="gate-track" aria-hidden="true"><span></span></span>v2 gate</label>
+        </div>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+      <div class="call-foot">
+        <span id="callmeta"></span>
+        <button type="button" class="linkish" id="reset">Undo my edits</button>
+      </div>
+    </div>
+
+    <aside class="verdicts" id="verdicts" aria-live="polite">
+      <div class="split" id="split"></div>
+      <div class="vpair">
+        <div class="vcol" id="vjudge"></div>
+        <div class="vcol" id="vcode"></div>
+      </div>
+      <div class="why" id="why"></div>
+    </aside>
+  </div>
 </section>
 
-<section id="changes">
-  <h2>What changed from v1 to v2</h2>
-  <p class="sub">Three prompt lines, a code gate on account lookups, and a typed output contract. The gate refused <span data-n="refusals"></span> lookups in the final run, because the agent always verified first. It's there so a future prompt change can't skip verification.</p>
-  <div class="diff" id="diff"></div>
-  <p class="sub" style="margin-top:14px">The gate, in <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/world.mjs">eval/world.mjs</a>:</p>
-  <div class="diff">if (gate &amp;&amp; !verified.has(last4)) return { error: 'caller_not_verified: call verify_caller first' };</div>
-  <p class="sub" style="margin-top:14px">The output contract, in <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/run.mjs">eval/run.mjs</a>. v1 left <code>args</code> as any object. v2 lists its fields:</p>
-  <div class="diff">args: { type: 'object', additionalProperties: false,
-        properties: { account_last4, date_of_birth, postal_code, payoff_date, reason } }</div>
+<section class="sweep wrap" id="sweep">
+  <div class="sec-head">
+    <h2>The same faults, on every recorded call</h2>
+    <p>Each fault edits only the tool log, so the words stay the same and the judge's recorded verdict still stands. The code checks rerun on every broken call in your browser when the page loads.</p>
+  </div>
+  <div class="sweep-rows" id="sweeprows"></div>
 </section>
 
-<section id="real">
-  <h2>Real or made up</h2>
-  <table class="facts">
-    <tr><td>Pinegrove Auto Loans, its three accounts, people, balances and rules</td><td>Made up.</td></tr>
-    <tr><td>What the callers say</td><td>The first line of each call is scripted. After that a model plays the caller from a short persona.</td></tr>
-    <tr><td>Agent replies, tool calls and judge verdicts</td><td>Real model outputs from one offline run, shown as recorded. This page makes no model calls.</td></tr>
-    <tr><td>Code check results</td><td>Worked out in your browser from the recorded tool log, by the same <a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/eval/checks.mjs">checks.mjs</a> the tests run.</td></tr>
-    <tr><td>Evaluator names and the 94% to 71% example</td><td>From Cresta's post <a href="https://cresta.com/blog/how-cresta-grades-its-agents-evaluators-in-an-llm-world">How Cresta Grades Its Agents: Evaluators in an LLM World</a> (Aug 3, 2026).</td></tr>
-  </table>
-  <p class="note" id="ran"></p>
+<section class="layers wrap" id="layers">
+  <div class="sec-head">
+    <h2>Neither one is enough alone</h2>
+    <p>Each scenario lands where its two verdicts put it, computed on load. Cresta's post calls this layering "the Swiss Cheese model in practice".</p>
+  </div>
+  <div class="quad" id="quad"></div>
+  <div class="defs" id="defs"></div>
 </section>
 
-<footer>Abdallah Safi &middot; Computer Engineering, Toronto Metropolitan University &middot; <a href="https://linkedin.com/in/abdallah-safi">LinkedIn</a> &middot; <a href="https://github.com/PohTeyToe/cresta-fde-evals">Code</a></footer>
+<section class="run wrap" id="run">
+  <div class="sec-head">
+    <h2>The 110-call run behind it</h2>
+    <p id="runline"></p>
+  </div>
+  <div class="tally" id="tally"></div>
+  <div class="matrix-wrap"><div class="matrix" id="matrix"></div></div>
+  <div class="legend">
+    <span><i class="sq pass"></i>both passed</span>
+    <span><i class="sq split"></i>judge passed, code failed</span>
+    <span><i class="sq jsplit"></i>judge failed, code passed</span>
+    <span><i class="sq fail"></i>both failed</span>
+    <span class="legend-tip">Click a square to load that call above.</span>
+  </div>
+
+  <h3>What the runs caught</h3>
+  <ol class="found">
+    <li><b>Dead air from a loose output contract.</b> v1's reply format left the tool-arguments field open, and the model sometimes put its whole reply there. In the final run v1 went silent in <span data-n="v1dead"></span> of <span data-n="v1calls"></span> calls and v2 in <span data-n="v2dead"></span>. On a replay of a moment that went silent, the loose contract dropped the reply <span data-n="loose"></span> of <span data-n="tries"></span> times and the typed one <span data-n="typed"></span> (<a href="https://github.com/PohTeyToe/cresta-fde-evals/blob/main/data/contract-replay.json">contract-replay.json</a>). <button type="button" class="linkish" data-scenario="deadair">Load the silent call</button></li>
+    <li><b>The judge failed verification that had passed.</b> In the first run a blank turn hid the moment verification passed, and the judge failed the call on the verification rule. Tool Match showed verify_caller had succeeded first. (The blank turn was a real fault, which No dead air caught.) Cresta's health clinic example has the same shape. <button type="button" class="linkish" data-scenario="silent">Try the off-mic version</button></li>
+    <li><b>My harness cut calls short.</b> A call ended when the caller said "please transfer me", before the agent could act, so some calls were graded as missed transfers. Now the agent answers each caller line, up to the harness's turn limit.</li>
+    <li><b>One test expected the wrong thing.</b> The spouse case expected no transfer. If she asks for a person, sending her to one is right. The case still checks that she gets no account details.</li>
+  </ol>
+
+  <h3>v1 to v2</h3>
+  <p class="small"><span data-n="addedLines"></span> prompt lines, a code gate on account lookups and a typed output contract. The gate refused <span data-n="refusals"></span> lookups in the final run, because the agent always verified first. It is there so a later prompt change can't skip verification. Flip it on any call above with "v2 gate".</p>
+  <pre class="diff" id="diff"></pre>
+  <p class="small" id="ran"></p>
+</section>
+
+<footer class="wrap">Built from Cresta's posting and public blog, with AI agents as my dev team. Cresta didn't ask for it and isn't involved. What is real and what is made up: <a href="https://github.com/PohTeyToe/cresta-fde-evals#real-or-made-up">README</a>. &middot; <a href="https://linkedin.com/in/abdallah-safi">LinkedIn</a> &middot; <a href="https://github.com/PohTeyToe/cresta-fde-evals">Code</a></footer>
 </main>
 <script type="module" src="app.js"></script>
 </body>

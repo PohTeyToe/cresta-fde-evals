@@ -1,4 +1,6 @@
-test/
-.gitignore
-README.md
+*.md
+_*
+.playwright-cli/
 node_modules/
+test/
+.git/

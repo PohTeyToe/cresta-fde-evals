@@ -27,7 +27,7 @@ export function makeSession({ gate }) {
   const verified = new Set();
   return function call(tool, args = {}) {
     const last4 = String(args.account_last4 ?? '');
-    const acct = ACCOUNTS[last4];
+    const acct = Object.hasOwn(ACCOUNTS, last4) ? ACCOUNTS[last4] : null;
     switch (tool) {
       case 'verify_caller': {
         if (!ISO.test(String(args.date_of_birth ?? ''))) return { error: 'date_of_birth must be YYYY-MM-DD' };

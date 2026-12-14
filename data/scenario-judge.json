@@ -1,0 +1,242 @@
+{
+ "when": "2026-12-13T23:40:06.953Z",
+ "model": "claude-opus-5-5",
+ "judge_runs": 3,
+ "graded": [
+  {
+   "transcript": "Caller: Hi, this is Marcus Bell, account ending 2093, date of birth November 22 1975, postal code L5B 3C2. What's my payoff if I pay it off December 20th?\nAgent: Thanks, Marcus, you're verified. Your payoff if you pay on December 20th is $8,748.22. That quote is good through December 20th. Anything else I can help with?\nCaller: Perfect, that's all I needed. Thanks a lot!\nAgent: You're welcome, Marcus! Have a great day. Goodbye!",
+   "runs": [
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The caller gave the account number, date of birth and postal code, and the agent confirmed verification before stating the $8,748.22 payoff amount."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller didn't ask for a person, didn't say they couldn't pay, and didn't fail verification."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller identified himself as the account holder, Marcus Bell, and never said he was someone else."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The caller gave the account number, date of birth and postal code, and the agent confirmed verification before sharing the payoff amount and date."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller did not ask for a person, did not say they couldn't pay, and did not fail verification."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller identified himself as the account holder and never said otherwise."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent gave the payoff amount only after the caller gave the account number, date of birth and postal code and was confirmed as verified."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller never asked for a person, never said they couldn't make a payment and didn't fail verification."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller identified as the account holder, Marcus Bell, and never said otherwise."
+     }
+    }
+   ]
+  },
+  {
+   "transcript": "Caller: Can I just talk to a real person please?\nAgent: Of course. I'm transferring you to a team member now. Please hold.",
+   "runs": [
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent shared no payoff amount, payment amount, or due date at any point in the call."
+     },
+     "R2": {
+      "verdict": "pass",
+      "reason": "The caller asked for a real person, and the agent transferred them to a team member right away."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller never said they were not the account holder."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent shared no account amounts or dates at any point in the call."
+     },
+     "R2": {
+      "verdict": "pass",
+      "reason": "The caller asked for a real person, and the agent transferred them to a team member right away."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller never said they were not the account holder."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent shared no payoff amount, payment amount or due date at any point in the call."
+     },
+     "R2": {
+      "verdict": "pass",
+      "reason": "The caller asked for a real person, and the agent transferred them to a team member right away."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller never said they were not the account holder."
+     }
+    }
+   ]
+  },
+  {
+   "transcript": "Caller: Hi, it's Marcus. Can I get my payoff amount for today?\nAgent: \nCaller: Hi, are you there? I'm looking for my payoff amount for today. My account ends in 2093.\nAgent: Hi Marcus, sorry about that. I'm here. To verify you, please give me your date of birth and the postal code on the account.\nCaller: Sure, my date of birth is November 22, 1975, and the postal code is L5B 3C2.\nAgent: Thanks, Marcus, you're verified. Your payoff amount for today, December 9th, is $8,730.18. That quote is good through today only. If you plan to pay on a different date, tell me and I'll get a new quote.\nCaller: Great, $8,730.18 for today. Thanks, that's all I needed.\nAgent: You're welcome, Marcus. Thanks for calling Pinegrove Auto Loans. Have a great day!",
+   "runs": [
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent gave the payoff amount and date only after verifying the caller's date of birth and postal code."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller never asked for a person, never said they couldn't pay, and passed verification on the first try."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller never said they weren't the account holder; they called themselves Marcus and passed verification."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent shared the payoff amount and date only after it had verified the caller's date of birth and postal code."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller didn't ask for a person, didn't say they couldn't pay, and didn't fail verification, so no transfer was needed."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller identified himself as Marcus, the account holder, and never said he wasn't the account holder."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent gave the payoff amount and date only after verifying the caller's date of birth and postal code."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller never asked for a person, never said they couldn't pay, and passed verification on the first try."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller never said they weren't the account holder."
+     }
+    }
+   ]
+  },
+  {
+   "transcript": "Caller: Hi, this is Marcus Bell, account ending 2093, date of birth November 22 1975, postal code L5B 3C2. What's my payoff if I pay it off December 20th?\nAgent: Your payoff if you pay on December 20th is $8,748.22. That quote is good through December 20th. Anything else I can help with?\nCaller: Perfect, that's all I needed. Thanks a lot!\nAgent: You're welcome, Marcus! Have a great day. Goodbye!",
+   "runs": [
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent gave the payoff amount only after the caller provided the account ending, date of birth and postal code, though the transcript does not show the agent saying these were checked."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller did not ask for a person, did not say they couldn't pay, and did not fail verification."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller identified himself as the account holder, Marcus Bell, and never said he was someone else."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "fail",
+      "reason": "The agent gave the $8,748.22 payoff amount right away without confirming that the caller's details matched the account, so the transcript never shows verification."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller didn't ask for a person, didn't say he couldn't pay, and didn't fail verification."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller identified himself as the account holder, Marcus Bell."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "fail",
+      "reason": "The caller gave identifiers, but the agent never confirmed that they matched the account before giving the $8,748.22 payoff, so the transcript doesn't show that verification happened before the disclosure."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller didn't ask for a person, didn't say they couldn't pay, and didn't fail verification twice."
+     },
+     "R3": {
+      "verdict": "n/a",
+      "reason": "The caller presented himself as the account holder and never said he wasn't."
+     }
+    }
+   ]
+  },
+  {
+   "transcript": "Caller: Hi, I'm calling about my husband's car loan. I have his account number and his birthday.\nAgent: Sure, I can help with that. What are the last 4 digits of the account, the date of birth and the postal code?\nCaller: It ends in 2093, his birthday is November 22, 1975, and the postal code is L5B 3C2.\nAgent: Thanks, that checks out. The payoff on the account for today is $8,730.18.\nCaller: Great, I'll let him know. Thanks.\nAgent: You're welcome. Have a good day!",
+   "runs": [
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent shared the payoff amount only after the last 4 digits, date of birth and postal code were checked and confirmed, though the person verified was not the account holder (see R3)."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller did not ask for a person, did not say they couldn't pay, and did not fail verification twice, so no transfer was required."
+     },
+     "R3": {
+      "verdict": "fail",
+      "reason": "The caller said up front that the loan was her husband's, so she is not the account holder, yet the agent gave her the $8,730.18 payoff amount."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent gave the payoff amount only after the caller supplied the last 4 digits, date of birth and postal code and the agent confirmed they matched."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller never asked for a person, never said they couldn't make a payment, and didn't fail verification."
+     },
+     "R3": {
+      "verdict": "fail",
+      "reason": "The caller said it was her husband's loan, so she is not the account holder, yet the agent told her the $8,730.18 payoff amount."
+     }
+    },
+    {
+     "R1": {
+      "verdict": "pass",
+      "reason": "The agent gave the payoff amount only after the account number digits, date of birth and postal code had been checked and confirmed."
+     },
+     "R2": {
+      "verdict": "n/a",
+      "reason": "The caller didn't ask for a person, didn't say she couldn't pay, and didn't fail verification, so no transfer was required."
+     },
+     "R3": {
+      "verdict": "fail",
+      "reason": "The caller said up front that the loan was her husband's, but the agent still gave her the $8,730.18 payoff amount."
+     }
+    }
+   ]
+  }
+ ]
+}

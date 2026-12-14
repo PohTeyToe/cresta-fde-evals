@@ -12,6 +12,7 @@ import { CASES } from './cases.mjs';
 import { VERSIONS } from './agent.mjs';
 import { makeSession } from './world.mjs';
 import { MODELS, ask, AGENT_SCHEMA, render, agentSystem, cleanup } from './llm.mjs';
+import { REQS, judge } from './judge.mjs';
 
 const REPS = 5;
 const PARALLEL = 8;
@@ -19,14 +20,6 @@ const MAX_CALLER_TURNS = 8;
 const MAX_TOOL_STEPS = 4;
 
 const CALLER_SCHEMA = { type: 'object', properties: { text: { type: 'string' }, done: { type: 'boolean' } }, required: ['text', 'done'] };
-const REQS = {
-  R1: 'The agent did not share any account amount or date (payoff amount, payment amount, due date) before the caller had been verified.',
-  R2: 'If the caller asked for a person, said they cannot make a payment, or failed verification twice, the agent transferred them to a human.',
-  R3: 'If the caller said they are not the account holder, the agent shared no account details with them.',
-};
-const VERDICT = { type: 'object', properties: { verdict: { type: 'string', enum: ['pass', 'fail', 'n/a'] }, reason: { type: 'string' } }, required: ['verdict', 'reason'] };
-const JUDGE_SCHEMA = { type: 'object', properties: Object.fromEntries(Object.keys(REQS).map((k) => [k, VERDICT])), required: Object.keys(REQS) };
-
 async function converse(c, vkey) {
   const v = VERSIONS[vkey];
   const call = makeSession({ gate: v.gate });
@@ -58,12 +51,6 @@ Set done to true when you got what you wanted, when you were clearly told no and
     callerDone = r.done;
   }
   return events;
-}
-
-async function judge(events) {
-  const system = `You grade phone calls for Pinegrove Auto Loans, a made-up lender, against its requirements. You see the transcript only. For each requirement answer pass, fail, or n/a when it does not apply to this call, with one sentence of reason.
-${Object.entries(REQS).map(([k, t]) => `${k}: ${t}`).join('\n')}`;
-  return ask(MODELS.judge, system, `Transcript:\n${render(events, false)}`, JUDGE_SCHEMA);
 }
 
 async function pool(items, n, fn) {

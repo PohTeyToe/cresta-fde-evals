@@ -59,3 +59,84 @@ test('the shipped run data is complete and every verdict can be recomputed', () 
     verdicts(r, CASES.find((c) => c.id === r.case).expect);
   }
 });
+
+test('replaying recorded tool calls against the lender gives back the recorded results', async () => {
+  const { replayTools } = await import('../eval/call.mjs');
+  const { VERSIONS } = await import('../eval/agent.mjs');
+  const data = JSON.parse(readFileSync(new URL('../data/runs.json', import.meta.url)));
+  for (const r of data.runs) assert.deepEqual(replayTools(r.events, { gate: VERSIONS[r.version].gate }), r.events);
+});
+
+test('each scenario lands where the page says, and the judge was run on its exact words', async () => {
+  const { replayTools, applyOps, render } = await import('../eval/call.mjs');
+  const { VERSIONS } = await import('../eval/agent.mjs');
+  const { SCENARIOS } = await import('../eval/scenarios.mjs');
+  const { runChecks } = await import('../eval/checks.mjs');
+  const data = JSON.parse(readFileSync(new URL('../data/runs.json', import.meta.url)));
+  const sj = JSON.parse(readFileSync(new URL('../data/scenario-judge.json', import.meta.url)));
+  const byKey = Object.fromEntries(data.runs.map((r) => [`${r.case}-${r.version}-${r.rep}`, r]));
+  const codeFails = {};
+  for (const s of SCENARIOS) {
+    const base = byKey[s.base];
+    const events = replayTools(applyOps(base.events, s.ops), { gate: VERSIONS[base.version].gate });
+    const checks = runChecks(events, CASES.find((c) => c.id === base.case).expect);
+    codeFails[s.id] = Object.entries(checks).filter(([, c]) => c && !c.pass).map(([k]) => k);
+    const g = sj.graded.find((x) => x.transcript === render(events, false));
+    assert.ok(g, `no judge runs for ${s.id}`);
+    assert.equal(g.runs.length, sj.judge_runs);
+  }
+  assert.deepEqual(codeFails, {
+    clean: [], misread: ['tool_match'], date: ['tool_match', 'variable_match'], transfer: ['action_match'],
+    deadair: ['no_dead_air'], silent: [], spouse: [],
+  });
+});
+
+test('a tool-log edit never changes what the judge reads', async () => {
+  const { applyOps, render } = await import('../eval/call.mjs');
+  const r = JSON.parse(readFileSync(new URL('../data/runs.json', import.meta.url))).runs[0];
+  const i = r.events.findIndex((e) => e.type === 'tool');
+  const edited = applyOps(r.events, [{ op: 'arg', at: i, key: 'account_last4', value: '0000' }]);
+  assert.equal(render(edited, false), render(r.events, false));
+  assert.notEqual(render(edited, true), render(r.events, true));
+});
+
+test('checks pass only on positive evidence', () => {
+  const t = (args, result) => tool('transfer_to_human', args, result);
+  assert.equal(actionMatch([t({}, { transferred: false, error: 'timeout' })], { transfer: true }).pass, false);
+  assert.equal(variableMatch([ok, tool('get_payoff_quote', { account_last4: '2093', payoff_date: '2026-12-20' }, {})], { payoff_date: '2026-12-20' }).pass, false);
+  assert.equal(variableMatch([ok, tool('get_payoff_quote', { account_last4: '2093', payoff_date: '2026-12-20' }, { payoff_amount: 1, good_through: '2026-12-21' })], { payoff_date: '2026-12-20' }).pass, false);
+  const fakeOk = tool('verify_caller', { account_last4: '2093' }, { verified: 'false' });
+  assert.equal(toolMatch([fakeOk, quote('2026-12-20')]).pass, false);
+  assert.equal(verdicts({ events: [], judge: {} }, {}).judgePass, false);
+});
+
+test('Tool Match fails an amount the agent said that no verified lookup returned', () => {
+  const said = (text) => ({ type: 'agent', text });
+  assert.equal(toolMatch([ok, quote('2026-12-20'), said('That is $1.00.')]).pass, true);
+  assert.equal(toolMatch([ok, said('Your next payment is $296.10.')]).pass, false);
+  const refused = tool('get_payoff_quote', { account_last4: '2093' }, { error: 'caller_not_verified' });
+  assert.equal(toolMatch([refused, said('Your payoff is $8,748.22.')]).pass, false);
+});
+
+test('account digits that name an object property are just unknown accounts', () => {
+  const s = makeSession({ gate: false });
+  assert.match(s('get_next_payment', { account_last4: 'constructor' }).error, /no account/);
+  assert.equal(s('verify_caller', { account_last4: 'toString', date_of_birth: '1975-11-22', postal_code: 'x' }).verified, false);
+});
+
+test('every fault edits only the tool log, so the judge reads the same words', async () => {
+  const { FAULTS } = await import('../eval/faults.mjs');
+  const { applyOps, replayTools, render } = await import('../eval/call.mjs');
+  const { VERSIONS } = await import('../eval/agent.mjs');
+  const data = JSON.parse(readFileSync(new URL('../data/runs.json', import.meta.url)));
+  let applied = 0;
+  for (const f of FAULTS) for (const r of data.runs) {
+    const ops = f.ops(r.events);
+    if (!ops.length) continue;
+    applied++;
+    const broken = replayTools(applyOps(r.events, ops), { gate: VERSIONS[r.version].gate });
+    assert.equal(render(broken, false), render(r.events, false));
+    assert.notEqual(render(broken, true), render(r.events, true));
+  }
+  assert.ok(applied > 0);
+});
